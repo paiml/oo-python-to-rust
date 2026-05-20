@@ -1,0 +1,76 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Static-dispatch zero-cost contract. A generic function `fn f<T:
+    Trait>(t: T)` satisfies this contract iff its monomorphized
+    release-mode assembly is byte-identical (modulo register
+    assignment + label naming) to a hand-inlined call against the
+    concrete type. The verification is asm-diff against a baseline.
+  references:
+    - 'The Rust Reference - 9.2 (zero-cost abstractions)'
+    - 'cargo-show-asm - inspecting compiled assembly'
+    - 'Stroustrup — Foundations of C++ (zero-overhead principle)'
+
+equations:
+  zero_cost_static:
+    formula: |
+      For generic fn f<T: Trait>(t: T) and concrete impl I of T:
+        asm(release(f::<I>)) ≡ asm(release(f_inlined_for_I))
+      modulo a register-allocation-and-label-naming bisimulation.
+    domain: 'release-mode compiled Rust (-C lto=fat, -C codegen-units=1)'
+    invariants:
+      - "no vtable lookup in the monomorphized asm"
+      - "no indirect call in the monomorphized asm"
+      - "wall-clock time within [0.95, 1.05] of hand-inlined version"
+    preconditions:
+      - "build profile is release with lto=true and codegen-units=1"
+      - "trait method has a single impl on the call site"
+    postconditions:
+      - "calls to f::<I>(x) are dispatched at compile time"
+
+proof_obligations:
+  - type: invariant
+    property: no vtable in monomorphized asm
+    formal: 'asm(release(f::<I>)) does not contain `call qword ptr` indirect calls'
+    applies_to: zero_cost_static
+    lean:
+      theorem: OoFromZero.Theorems.StaticDispatchNoVtable
+      status: not-applicable
+  - type: invariant
+    property: wall-clock parity with hand-inlined
+    formal: 't(f::<I>) / t(f_inlined) in [0.95, 1.05]'
+    applies_to: zero_cost_static
+    lean:
+      theorem: OoFromZero.Theorems.StaticDispatchParity
+      status: not-applicable
+
+falsification_tests:
+  - id: FALSIFY-SD-001
+    rule: no vtable in monomorphized asm
+    prediction: 'cargo-show-asm dumps zero indirect-call instructions in the monomorphized function'
+    test: 'cargo-show-asm bench harness; grep for `call qword ptr` in the function body'
+    if_fails: 'the compiler emitted a vtable — the trait bound was treated as `dyn`, not generic'
+  - id: FALSIFY-SD-002
+    rule: wall-clock parity with hand-inlined
+    prediction: 't(generic) / t(hand_inlined) in [0.95, 1.05] across a criterion bench'
+    test: criterion paired-bench, compute ratio, assert bounds
+    if_fails: 'static dispatch is materially slower than hand-inlining — the abstraction is leaking'
+
+kani_harnesses:
+  - id: KANI-SD-001
+    obligation: wall-clock parity with hand-inlined
+    bound: 4
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-SD-001
+  name: oo-static-dispatch-zero-cost-v1 Contract
+  description: Quality gate for zero-cost static dispatch
+  checks:
+    - validation
+    - falsification
+    - asm-inspection
+    - criterion-bench

@@ -1,0 +1,78 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Session-type / typestate contract. A type S<State> parameterized
+    by a phantom state encodes a protocol iff the type-system rejects
+    every illegal state transition at compile time. The canonical
+    realization is `Builder<NeedsName>::with_name(...) ->
+    Builder<Built>::build()`.
+  references:
+    - 'Honda — Types for Dyadic Interaction (1993)'
+    - 'Rust Typestate Pattern'
+    - 'Beyer, Henning — Session types in Rust'
+
+equations:
+  typestate_protocol:
+    formula: |
+      For type S<State> with states {Q_0, Q_1, ..., Q_n} and transitions
+      transitions subset States x States:
+        forall (Q_i, Q_j) not in transitions, S<Q_i>::transition_to_Q_j is not well-formed
+        AND every reachable state Q_terminal has S<Q_terminal>::finalize() defined
+        AND the type system rejects ill-formed transitions at compile time
+    domain: 'Rust types with phantom state markers and zero runtime cost'
+    invariants:
+      - "each transition is a typed method consuming `self`"
+      - "phantom state markers (PhantomData<S>) have zero runtime cost"
+      - "illegal transitions fail to type-check (compile error, not runtime)"
+    preconditions:
+      - "the protocol is documented as a finite state machine"
+    postconditions:
+      - "illegal states are unrepresentable"
+
+proof_obligations:
+  - type: invariant
+    property: illegal transitions are compile errors
+    formal: 'forall (Q_i, Q_j) not in transitions, attempting S<Q_i>::go_to_Q_j() fails to compile'
+    applies_to: typestate_protocol
+    lean:
+      theorem: OoFromZero.Theorems.TypestateIllegalTransition
+      status: proved
+  - type: invariant
+    property: phantom data zero-overhead
+    formal: 'size_of::<S<Q_i>>() = size_of::<S_inner>()'
+    applies_to: typestate_protocol
+    lean:
+      theorem: OoFromZero.Theorems.TypestateZeroOverhead
+      status: proved
+
+falsification_tests:
+  - id: FALSIFY-SE-001
+    rule: illegal transitions are compile errors
+    prediction: 'trybuild compile-fail tests reject every illegal transition'
+    test: 'trybuild test suite with examples that attempt illegal transitions; assert each fails'
+    if_fails: 'illegal state is constructible at compile time — the typestate machine is leaky'
+  - id: FALSIFY-SE-002
+    rule: phantom data zero-overhead
+    prediction: 'static_assertions::assert_eq_size!(S<Q>, S_inner) compiles for every state'
+    test: 'static_assertions per state marker; assert no runtime growth'
+    if_fails: 'phantom state has runtime cost — PhantomData attribute was forgotten or wrong size'
+
+kani_harnesses:
+  - id: KANI-SE-001
+    obligation: illegal transitions are compile errors
+    bound: 4
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-SE-001
+  name: oo-session-type-v1 Contract
+  description: Quality gate for compile-time session-type / typestate protocols
+  checks:
+    - validation
+    - falsification
+    - compile-fail-tests
+    - static_assertions
+    - lean-build

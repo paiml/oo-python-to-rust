@@ -1,0 +1,79 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Trait-substitutability contract (Liskov, retargeted). Any concrete
+    impl of a trait must be behaviourally substitutable for any other
+    impl in code parameterised over the trait. Proven via proptest:
+    for every random input, all impls produce the same observable
+    output (or the same documented error class). The structural form
+    is checkable in Lean.
+  references:
+    - 'Liskov, Wing — A Behavioral Notion of Subtyping (1994)'
+    - 'Rust by Example - Generic functions, trait bounds'
+    - 'Gamma, Helm, Johnson, Vlissides — Design Patterns: Strategy'
+
+equations:
+  substitutability:
+    formula: |
+      For trait T with impls {I_1, I_2, ..., I_k}:
+        forall input x in ValidInputs, forall i, j in {1..k}:
+          observe(I_i(x)) ≡ observe(I_j(x))
+      where `observe` projects to the documented output domain
+      (return value + side-effect class, ignoring perf).
+    domain: 'trait with >= 2 concrete impls'
+    invariants:
+      - "all impls produce equivalent observable outputs on the same input"
+      - "documented error classes match across impls"
+      - "no impl panics on inputs another accepts"
+    preconditions:
+      - "trait declares at least one method with input/output documented"
+      - "at least 2 impls exist"
+    postconditions:
+      - "generic code over T is correctness-preserving for any impl choice"
+
+proof_obligations:
+  - type: invariant
+    property: output equivalence across impls
+    formal: 'forall x, forall i, j, observe(I_i(x)) = observe(I_j(x))'
+    applies_to: substitutability
+    lean:
+      theorem: OoFromZero.Theorems.Substitutability
+      status: proved
+  - type: invariant
+    property: error-class consistency
+    formal: 'forall x, forall i, j, error_class(I_i(x)) = error_class(I_j(x))'
+    applies_to: substitutability
+    lean:
+      theorem: OoFromZero.Theorems.ErrorClassConsistency
+      status: not-applicable
+
+falsification_tests:
+  - id: FALSIFY-TS-001
+    rule: output equivalence across impls
+    prediction: 'proptest over inputs yields observe(I_i(x)) == observe(I_j(x)) for all i, j'
+    test: 'proptest::proptest! sampling inputs and impl pairs; assert observable equality'
+    if_fails: 'an impl diverges semantically — substitutability is broken'
+  - id: FALSIFY-TS-002
+    rule: error-class consistency
+    prediction: 'all impls return the same Err variant class on inputs that fail'
+    test: 'proptest sampling invalid inputs; assert all impls return same error variant'
+    if_fails: 'one impl panics where another returns Err — Liskov violated'
+
+kani_harnesses:
+  - id: KANI-TS-001
+    obligation: output equivalence across impls
+    bound: 8
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-TS-001
+  name: oo-trait-substitutability-v1 Contract
+  description: Quality gate for trait-impl substitutability (Liskov)
+  checks:
+    - validation
+    - falsification
+    - proptest
+    - lean-build

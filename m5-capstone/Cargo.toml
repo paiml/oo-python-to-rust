@@ -1,0 +1,21 @@
+[package]
+name = "m5-capstone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "M5 — capstone: refactor a Python class hierarchy into a Rust trait composition"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "m5-capstone"
+path = "src/main.rs"
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "m3-rust-specific"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "M3 — Newtype + session-type Builder (Rust-specific patterns)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "m3-rust-specific-demo"
+path = "src/main.rs"
+
+[dependencies]
+static_assertions.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

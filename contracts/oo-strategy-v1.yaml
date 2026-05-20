@@ -1,0 +1,78 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Strategy-pattern contract. A trait T plus a set of impls {I_1,
+    ..., I_k} forms a valid Strategy iff (a) k >= 3 concrete impls
+    exist, (b) all impls are substitutable per
+    `oo-trait-substitutability-v1`, (c) the caller side selects an
+    impl via either generic monomorphization OR a single
+    `Box<dyn T>` indirection, not both inconsistently.
+  references:
+    - 'Gamma, Helm, Johnson, Vlissides — Design Patterns: Strategy'
+    - 'Rust Patterns - Strategy via traits'
+    - 'Liskov, Wing — A Behavioral Notion of Subtyping (1994)'
+
+equations:
+  strategy_shape:
+    formula: |
+      For trait T with impls {I_1, ..., I_k}:
+        k >= 3
+        AND substitutable({I_1, ..., I_k}) per oo-trait-substitutability-v1
+        AND dispatch_mode in {static (generic), dynamic (Box<dyn>)}
+            consistently at every call site
+    domain: 'Rust trait + concrete impls forming a Strategy'
+    invariants:
+      - "at least 3 concrete impls"
+      - "all impls satisfy the substitutability contract"
+      - "no shared mutable state between impls"
+    preconditions:
+      - "trait has at least one observable method"
+    postconditions:
+      - "a new impl can be added without modifying callers"
+      - "existing callers continue to type-check"
+
+proof_obligations:
+  - type: completeness
+    property: three or more impls
+    formal: '|impls(T)| >= 3'
+    applies_to: strategy_shape
+    lean:
+      theorem: OoFromZero.Theorems.StrategyImplCount
+      status: not-applicable
+  - type: invariant
+    property: substitutability satisfied
+    formal: 'oo-trait-substitutability-v1 holds for {I_1, ..., I_k}'
+    applies_to: strategy_shape
+    lean:
+      theorem: OoFromZero.Theorems.StrategySubstitutable
+      status: not-applicable
+
+falsification_tests:
+  - id: FALSIFY-ST-001
+    rule: three or more impls
+    prediction: 'at least 3 types in the workspace impl trait T'
+    test: 'pmat query --regex "impl.*for.*T" --count; assert count >= 3'
+    if_fails: 'Strategy pattern has fewer than 3 impls — degenerate Strategy (just a single dispatch)'
+  - id: FALSIFY-ST-002
+    rule: substitutability satisfied
+    prediction: 'proptest over inputs yields same observable output across all impls'
+    test: 'proptest::proptest! sampling inputs and impl pairs from the Strategy set'
+    if_fails: 'one Strategy impl diverges — Liskov violated within the Strategy set'
+
+kani_harnesses:
+  - id: KANI-ST-001
+    obligation: substitutability satisfied
+    bound: 8
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-ST-001
+  name: oo-strategy-v1 Contract
+  description: Quality gate for the Strategy pattern shape
+  checks:
+    - validation
+    - falsification
+    - proptest

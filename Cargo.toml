@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = [
+    "m1-pillars",
+    "m2-classical",
+    "m3-rust-specific",
+    "m4-adt-vs-traits",
+    "m5-capstone",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/paiml/oo-python-to-rust"
+exclude = ["target/", ".github/", ".idea/", ".vscode/"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+proptest = "1"
+static_assertions = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3

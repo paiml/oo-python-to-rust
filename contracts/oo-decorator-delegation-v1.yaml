@@ -1,0 +1,78 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Decorator-pattern delegation contract. A wrapper struct `W { inner: I }`
+    that impls trait T satisfies this contract iff every method of T
+    that W exposes (a) calls the corresponding method on `inner`, AND
+    (b) either pre-processes inputs OR post-processes outputs, AND
+    (c) preserves the wrapped impl's observable behavior in the
+    documented preserved-properties set.
+  references:
+    - 'Gamma, Helm, Johnson, Vlissides — Design Patterns: Decorator'
+    - 'Effective Java — Item 18 (composition over inheritance)'
+    - 'Liskov, Wing — A Behavioral Notion of Subtyping (1994)'
+
+equations:
+  decorator_delegation:
+    formula: |
+      For decorator W wrapping inner: I where W: T and I: T:
+        forall method m in T, W::m calls I::m exactly once
+        AND exists preserved-properties P_T such that
+          forall x in ValidInputs, P_T(W::m(x)) ≡ P_T(I::m(x))
+    domain: 'Rust trait + wrapper struct preserving documented properties'
+    invariants:
+      - "exactly one delegated call to inner per wrapper method"
+      - "augmentation is pre- or post- processing, not replacement"
+      - "documented preserved properties hold across the decoration"
+    preconditions:
+      - "the trait declares preserved properties in doc comments"
+    postconditions:
+      - "decorating preserves trait semantics under property set P_T"
+      - "decoration is composable (W(W(I)) is well-defined)"
+
+proof_obligations:
+  - type: invariant
+    property: single delegation per method
+    formal: 'forall m in T, count_calls_to(I::m, in_body_of(W::m)) = 1'
+    applies_to: decorator_delegation
+    lean:
+      theorem: OoFromZero.Theorems.DecoratorSingleCall
+      status: not-applicable
+  - type: invariant
+    property: preserved-property equivalence
+    formal: 'forall x, forall p in P_T, p(W::m(x)) <-> p(I::m(x))'
+    applies_to: decorator_delegation
+    lean:
+      theorem: OoFromZero.Theorems.DecoratorPreservesProperties
+      status: proved
+
+falsification_tests:
+  - id: FALSIFY-DC-001
+    rule: single delegation per method
+    prediction: 'syntactic check finds exactly one call to inner.<method> in each wrapper body'
+    test: 'pmat query for inner.method invocation count per wrapper method; assert == 1'
+    if_fails: 'wrapper calls inner zero times (replacement) or multiple times (amplification)'
+  - id: FALSIFY-DC-002
+    rule: preserved-property equivalence
+    prediction: 'proptest over inputs shows wrapper preserves the property set'
+    test: 'proptest::proptest! over inputs; assert each property p in P_T holds across W(I) and I'
+    if_fails: 'wrapper breaks a documented preserved property — decoration is unsound'
+
+kani_harnesses:
+  - id: KANI-DC-001
+    obligation: preserved-property equivalence
+    bound: 8
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-DC-001
+  name: oo-decorator-delegation-v1 Contract
+  description: Quality gate for the Decorator pattern delegation discipline
+  checks:
+    - validation
+    - falsification
+    - proptest
+    - lean-build

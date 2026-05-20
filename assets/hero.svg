@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600">
+  <!-- GRID PROTOCOL MANIFEST
+       canvas: 1200x600 (marketing)
+       palette: oo-rosette (background #0d1117, accent #9f8fef purple, #4a9eff blue, #ff9d1a amber, #36b37e green)
+       text_elements: 0
+       stroke_width_min: 3.5
+       fill_opacity_min: 0.25
+       role: img
+  -->
+  <!--
+    oo-python-to-rust — Marketing
+    3-section flow:
+      LEFT  : Python UML class hierarchy (root + 3 children, inheritance arrows, dotted encapsulation halo, snake)
+      MIDDLE: morphing arrow zone with dyn-hex at apex (class tree decomposing into trait petals)
+      RIGHT : Rust trait composition rosette (central struct + 5 trait petals, crab)
+  -->
+  <defs>
+    <linearGradient id="topAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff9d1a" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#9f8fef" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#4a9eff" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="bottomAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#36b37e" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff9d1a" stop-opacity="0.55"/>
+    </linearGradient>
+    <radialGradient id="leftAura" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ff9d1a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="midAura" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#9f8fef" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rightAura" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="classFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffb380" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff9d1a" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="rootClassFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9d1a" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffb380" stop-opacity="0.40"/>
+    </linearGradient>
+    <radialGradient id="structFillR" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#a5d6ff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#4a9eff" stop-opacity="0.45"/>
+    </radialGradient>
+    <linearGradient id="petalPurpleR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b8acff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9f8fef" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="petalGreenR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7ee787" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#36b37e" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="petalAmberR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb380" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ff9d1a" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="petalTealR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5d6ff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#4a9eff" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="petalDynR" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9f8fef" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#4a9eff" stop-opacity="0.40"/>
+    </linearGradient>
+    <!-- open triangle (inheritance) marker -->
+    <marker id="inhArrow" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M 0 0 L 14 7 L 0 14 z" fill="#0d1117" stroke="#ff9d1a" stroke-width="2.5"/>
+    </marker>
+    <!-- filled chevron (trait-impl) marker -->
+    <marker id="implArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#9f8fef" fill-opacity="0.95"/>
+    </marker>
+    <!-- bold morph chevron -->
+    <marker id="morphArrow" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+      <path d="M 0 0 L 16 8 L 0 16 z" fill="#9f8fef" fill-opacity="0.95"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="600" fill="#0d1117"/>
+
+  <!-- ambient zones per section -->
+  <circle cx="220" cy="320" r="240" fill="url(#leftAura)"/>
+  <circle cx="600" cy="320" r="240" fill="url(#midAura)"/>
+  <circle cx="980" cy="320" r="240" fill="url(#rightAura)"/>
+
+  <!-- top + bottom accent strips -->
+  <rect x="0" y="0" width="1200" height="10" fill="url(#topAccent)"/>
+  <rect x="0" y="590" width="1200" height="10" fill="url(#bottomAccent)"/>
+
+  <!-- corner accent dots -->
+  <circle cx="40" cy="40" r="11" fill="#ff9d1a" fill-opacity="0.55"/>
+  <circle cx="1160" cy="40" r="11" fill="#4a9eff" fill-opacity="0.55"/>
+  <circle cx="40" cy="560" r="11" fill="#9f8fef" fill-opacity="0.55"/>
+  <circle cx="1160" cy="560" r="11" fill="#36b37e" fill-opacity="0.55"/>
+
+  <!-- ============================================================ -->
+  <!-- LEFT SECTION: Python UML class hierarchy                     -->
+  <!-- ============================================================ -->
+  <g>
+    <!-- outer frame -->
+    <rect x="40" y="60" width="360" height="500" rx="14" fill="#161b22" fill-opacity="0.85" stroke="#ff9d1a" stroke-width="4.5" stroke-opacity="0.70"/>
+    <!-- top tab -->
+    <rect x="40" y="60" width="360" height="34" rx="14" fill="#1a1d23"/>
+    <rect x="40" y="90" width="360" height="4" fill="#ff9d1a" fill-opacity="0.65"/>
+
+    <!-- dotted encapsulation halo around root class (represents _private) -->
+    <rect x="135" y="108" width="170" height="120" rx="10" fill="none" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.65" stroke-dasharray="7 5"/>
+
+    <!-- ROOT class (3-cell stacked rect) -->
+    <g>
+      <rect x="145" y="118" width="150" height="100" rx="6" fill="url(#rootClassFill)" stroke="#ff9d1a" stroke-width="5" stroke-opacity="0.95"/>
+      <!-- name strip -->
+      <rect x="145" y="118" width="150" height="30" rx="6" fill="#ff9d1a" fill-opacity="0.65"/>
+      <line x1="145" y1="148" x2="295" y2="148" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.85"/>
+      <!-- fields strip -->
+      <rect x="158" y="156" width="100" height="6" rx="2" fill="#ffb380" fill-opacity="0.85"/>
+      <rect x="158" y="168" width="80" height="6" rx="2" fill="#ffb380" fill-opacity="0.75"/>
+      <line x1="145" y1="182" x2="295" y2="182" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.85"/>
+      <!-- methods strip -->
+      <rect x="158" y="190" width="110" height="6" rx="2" fill="#ffb380" fill-opacity="0.75"/>
+      <rect x="158" y="202" width="90" height="6" rx="2" fill="#ffb380" fill-opacity="0.75"/>
+      <!-- circle marker (representing self/class) -->
+      <circle cx="160" cy="133" r="5" fill="#ffffff" fill-opacity="0.85"/>
+    </g>
+
+    <!-- inheritance lines (vertical from root → 3 children) -->
+    <line x1="220" y1="228" x2="220" y2="280" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+    <line x1="100" y1="280" x2="340" y2="280" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+    <line x1="100" y1="280" x2="100" y2="320" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85" marker-end="url(#inhArrow)"/>
+    <line x1="220" y1="280" x2="220" y2="320" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85" marker-end="url(#inhArrow)"/>
+    <line x1="340" y1="280" x2="340" y2="320" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85" marker-end="url(#inhArrow)"/>
+
+    <!-- CHILD class 1 (left) -->
+    <g>
+      <rect x="60" y="345" width="100" height="95" rx="5" fill="url(#classFill)" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <rect x="60" y="345" width="100" height="24" rx="5" fill="#ff9d1a" fill-opacity="0.55"/>
+      <line x1="60" y1="369" x2="160" y2="369" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.75"/>
+      <rect x="68" y="376" width="60" height="5" rx="2" fill="#ffb380" fill-opacity="0.75"/>
+      <rect x="68" y="386" width="70" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <line x1="60" y1="398" x2="160" y2="398" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.75"/>
+      <rect x="68" y="406" width="80" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <rect x="68" y="416" width="65" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <rect x="68" y="426" width="75" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+    </g>
+
+    <!-- CHILD class 2 (center) -->
+    <g>
+      <rect x="180" y="345" width="100" height="95" rx="5" fill="url(#classFill)" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <rect x="180" y="345" width="100" height="24" rx="5" fill="#ff9d1a" fill-opacity="0.55"/>
+      <line x1="180" y1="369" x2="280" y2="369" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.75"/>
+      <rect x="188" y="376" width="70" height="5" rx="2" fill="#ffb380" fill-opacity="0.75"/>
+      <rect x="188" y="386" width="55" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <line x1="180" y1="398" x2="280" y2="398" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.75"/>
+      <rect x="188" y="406" width="75" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <rect x="188" y="416" width="65" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+    </g>
+
+    <!-- CHILD class 3 (right) -->
+    <g>
+      <rect x="300" y="345" width="100" height="95" rx="5" fill="url(#classFill)" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <rect x="300" y="345" width="100" height="24" rx="5" fill="#ff9d1a" fill-opacity="0.55"/>
+      <line x1="300" y1="369" x2="400" y2="369" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.75"/>
+      <rect x="308" y="376" width="65" height="5" rx="2" fill="#ffb380" fill-opacity="0.75"/>
+      <rect x="308" y="386" width="80" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <line x1="300" y1="398" x2="400" y2="398" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.75"/>
+      <rect x="308" y="406" width="70" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <rect x="308" y="416" width="60" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+      <rect x="308" y="426" width="75" height="5" rx="2" fill="#ffb380" fill-opacity="0.65"/>
+    </g>
+
+    <!-- Python snake (bottom-left curl) -->
+    <g>
+      <path d="M 60 510 Q 90 480 120 510 Q 150 540 180 510 Q 150 480 120 510 Q 90 540 60 510 Z"
+            fill="#ff9d1a" fill-opacity="0.65" stroke="#ffb380" stroke-width="4" stroke-opacity="0.85"/>
+      <ellipse cx="55" cy="510" rx="14" ry="10" fill="#ff9d1a" fill-opacity="0.85" stroke="#ffb380" stroke-width="3.5" stroke-opacity="0.85"/>
+      <circle cx="49" cy="508" r="2.5" fill="#0d1117"/>
+      <polygon points="42,510 36,508 36,512" fill="#ff5630" fill-opacity="0.85"/>
+      <circle cx="90" cy="498" r="4" fill="#ffb380" fill-opacity="0.85"/>
+      <circle cx="120" cy="522" r="4" fill="#ffb380" fill-opacity="0.85"/>
+      <circle cx="150" cy="498" r="4" fill="#ffb380" fill-opacity="0.85"/>
+    </g>
+
+    <!-- status indicator pill bottom -->
+    <rect x="200" y="500" width="180" height="20" rx="10" fill="#ff9d1a" fill-opacity="0.30" stroke="#ff9d1a" stroke-width="3.5" stroke-opacity="0.65"/>
+    <circle cx="218" cy="510" r="5" fill="#ffb380" fill-opacity="0.95"/>
+    <circle cx="238" cy="510" r="5" fill="#ffb380" fill-opacity="0.75"/>
+    <circle cx="258" cy="510" r="5" fill="#ffb380" fill-opacity="0.55"/>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- MIDDLE SECTION: morphing arrow + dyn hex apex                -->
+  <!-- ============================================================ -->
+  <g>
+    <!-- outer frame -->
+    <rect x="420" y="60" width="240" height="500" rx="14" fill="#161b22" fill-opacity="0.85" stroke="#9f8fef" stroke-width="4.5" stroke-opacity="0.70"/>
+    <rect x="420" y="60" width="240" height="34" rx="14" fill="#1a1d23"/>
+    <rect x="420" y="90" width="240" height="4" fill="#9f8fef" fill-opacity="0.65"/>
+
+    <!-- dyn hex apex (Box<dyn Trait> indicator at top) -->
+    <g>
+      <polygon points="540,110 575,128 575,168 540,186 505,168 505,128"
+               fill="#9f8fef" fill-opacity="0.55" stroke="#b8acff" stroke-width="5" stroke-opacity="0.95"/>
+      <!-- dyn chevron inside -->
+      <polygon points="520,148 535,138 535,158" fill="#b8acff" fill-opacity="0.95"/>
+      <polygon points="540,148 555,138 555,158" fill="#b8acff" fill-opacity="0.85"/>
+      <polygon points="560,148 568,142 568,154" fill="#b8acff" fill-opacity="0.75"/>
+    </g>
+
+    <!-- bold morph arrow stack (3 chevrons descending, getting narrower / more refined) -->
+    <g>
+      <!-- top wide arrow (class tree decomposing) -->
+      <polygon points="480,210 600,210 600,235 620,235 540,275 460,235 480,235"
+               fill="#9f8fef" fill-opacity="0.55" stroke="#b8acff" stroke-width="4.5" stroke-opacity="0.85"/>
+      <!-- mid arrow -->
+      <polygon points="490,290 590,290 590,310 610,310 540,345 470,310 490,310"
+               fill="#9f8fef" fill-opacity="0.65" stroke="#b8acff" stroke-width="4.5" stroke-opacity="0.85"/>
+      <!-- bottom narrow arrow (now pointing into rosette) -->
+      <polygon points="500,360 580,360 580,380 600,380 540,415 480,380 500,380"
+               fill="#9f8fef" fill-opacity="0.75" stroke="#b8acff" stroke-width="4.5" stroke-opacity="0.95"/>
+    </g>
+
+    <!-- particles being absorbed (dissolving class fragments → trait shapes) -->
+    <g>
+      <!-- small amber fragments at top (class debris) -->
+      <rect x="445" y="222" width="14" height="10" rx="2" fill="#ff9d1a" fill-opacity="0.85"/>
+      <rect x="625" y="222" width="14" height="10" rx="2" fill="#ff9d1a" fill-opacity="0.85"/>
+      <rect x="450" y="245" width="10" height="8" rx="2" fill="#ffb380" fill-opacity="0.85"/>
+      <rect x="630" y="245" width="10" height="8" rx="2" fill="#ffb380" fill-opacity="0.85"/>
+      <!-- mid: amber + green mix -->
+      <circle cx="445" cy="305" r="5" fill="#ffb380" fill-opacity="0.85"/>
+      <circle cx="635" cy="305" r="5" fill="#7ee787" fill-opacity="0.85"/>
+      <circle cx="450" cy="325" r="4" fill="#ff9d1a" fill-opacity="0.85"/>
+      <circle cx="630" cy="325" r="4" fill="#36b37e" fill-opacity="0.85"/>
+      <!-- bottom: green + purple petals forming -->
+      <polygon points="450,380 460,374 460,386" fill="#7ee787" fill-opacity="0.85"/>
+      <polygon points="630,380 620,374 620,386" fill="#b8acff" fill-opacity="0.85"/>
+    </g>
+
+    <!-- status indicator pill bottom -->
+    <rect x="450" y="500" width="180" height="20" rx="10" fill="#9f8fef" fill-opacity="0.30" stroke="#9f8fef" stroke-width="3.5" stroke-opacity="0.65"/>
+    <circle cx="468" cy="510" r="5" fill="#b8acff" fill-opacity="0.95"/>
+    <circle cx="488" cy="510" r="5" fill="#b8acff" fill-opacity="0.85"/>
+    <circle cx="508" cy="510" r="5" fill="#b8acff" fill-opacity="0.75"/>
+
+    <!-- sparkles -->
+    <g fill="#b8acff" fill-opacity="0.75">
+      <circle cx="445" cy="430" r="3"/>
+      <circle cx="635" cy="430" r="3"/>
+      <circle cx="465" cy="460" r="3"/>
+      <circle cx="615" cy="460" r="3"/>
+      <circle cx="540" cy="445" r="4"/>
+    </g>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- RIGHT SECTION: Rust trait composition rosette                -->
+  <!-- ============================================================ -->
+  <g>
+    <!-- outer frame -->
+    <rect x="680" y="60" width="480" height="500" rx="14" fill="#161b22" fill-opacity="0.85" stroke="#4a9eff" stroke-width="4.5" stroke-opacity="0.70"/>
+    <rect x="680" y="60" width="480" height="34" rx="14" fill="#1a1d23"/>
+    <rect x="680" y="90" width="480" height="4" fill="#4a9eff" fill-opacity="0.65"/>
+
+    <!-- ambient rosette glow -->
+    <circle cx="920" cy="290" r="170" fill="#9f8fef" fill-opacity="0.10"/>
+
+    <!-- ROSETTE PETALS (5 around central struct) -->
+    <!-- petal 1: top (purple rounded blob) -->
+    <g>
+      <path d="M 920 130 Q 880 150 880 200 Q 880 240 920 260 Q 960 240 960 200 Q 960 150 920 130 Z"
+            fill="url(#petalPurpleR)" stroke="#9f8fef" stroke-width="5" stroke-opacity="0.85"/>
+      <polygon points="910,240 930,240 920,222" fill="#b8acff" fill-opacity="0.85"/>
+    </g>
+    <!-- petal 2: top-right (green hex polygon) -->
+    <g>
+      <polygon points="1050,170 1100,195 1110,250 1085,295 1035,275 1025,225"
+               fill="url(#petalGreenR)" stroke="#36b37e" stroke-width="5" stroke-opacity="0.85"/>
+      <polygon points="1055,255 1075,255 1065,237" fill="#7ee787" fill-opacity="0.85"/>
+    </g>
+    <!-- petal 3: bottom-right (amber diamond polygon) -->
+    <g>
+      <polygon points="1050,350 1110,375 1100,425 1050,455 1020,420 1020,375"
+               fill="url(#petalAmberR)" stroke="#ff9d1a" stroke-width="5" stroke-opacity="0.85"/>
+      <polygon points="1040,395 1060,395 1050,377" fill="#ffb380" fill-opacity="0.85"/>
+    </g>
+    <!-- petal 4: bottom (Box<dyn Trait> rounded rect with chevron) -->
+    <g>
+      <rect x="880" y="370" width="80" height="60" rx="14" fill="url(#petalDynR)" stroke="#4a9eff" stroke-width="5" stroke-opacity="0.95"/>
+      <polygon points="895,400 910,392 910,408" fill="#a5d6ff" fill-opacity="0.95"/>
+      <polygon points="915,400 928,392 928,408" fill="#a5d6ff" fill-opacity="0.85"/>
+      <polygon points="933,400 945,394 945,406" fill="#a5d6ff" fill-opacity="0.75"/>
+      <polygon points="910,365 930,365 920,348" fill="#a5d6ff" fill-opacity="0.85"/>
+    </g>
+    <!-- petal 5: bottom-left + top-left (light-purple pentagon, top-left teal hex) -->
+    <!-- petal bottom-left (light-purple) -->
+    <g>
+      <polygon points="790,350 730,375 740,425 790,455 820,420 820,375"
+               fill="url(#petalPurpleR)" stroke="#b8acff" stroke-width="5" stroke-opacity="0.85"/>
+      <polygon points="800,395 780,395 790,377" fill="#b8acff" fill-opacity="0.85"/>
+    </g>
+    <!-- petal top-left (teal hex) -->
+    <g>
+      <polygon points="790,170 740,195 730,250 755,295 805,275 815,225"
+               fill="url(#petalTealR)" stroke="#4a9eff" stroke-width="5" stroke-opacity="0.85"/>
+      <polygon points="805,255 785,255 795,237" fill="#a5d6ff" fill-opacity="0.85"/>
+    </g>
+
+    <!-- trait-impl arrows (filled chevrons pointing inward) -->
+    <g fill="#9f8fef" fill-opacity="0.85">
+      <polygon points="920,275 908,295 932,295"/>
+    </g>
+    <g fill="#36b37e" fill-opacity="0.85">
+      <polygon points="1020,275 1010,255 1030,260"/>
+    </g>
+    <g fill="#ff9d1a" fill-opacity="0.85">
+      <polygon points="1010,360 1020,378 1000,378"/>
+    </g>
+    <g fill="#4a9eff" fill-opacity="0.85">
+      <polygon points="920,355 908,335 932,335"/>
+    </g>
+    <g fill="#b8acff" fill-opacity="0.85">
+      <polygon points="830,360 820,378 840,378"/>
+    </g>
+    <g fill="#4a9eff" fill-opacity="0.85">
+      <polygon points="820,275 810,255 830,260"/>
+    </g>
+
+    <!-- central struct rect -->
+    <g>
+      <rect x="850" y="270" width="140" height="90" rx="10" fill="url(#structFillR)" stroke="#4a9eff" stroke-width="6" stroke-opacity="0.95"/>
+      <rect x="850" y="270" width="140" height="22" rx="10" fill="#4a9eff" fill-opacity="0.55"/>
+      <rect x="868" y="300" width="100" height="7" rx="3" fill="#a5d6ff" fill-opacity="0.85"/>
+      <rect x="868" y="315" width="80" height="7" rx="3" fill="#a5d6ff" fill-opacity="0.75"/>
+      <rect x="868" y="330" width="90" height="7" rx="3" fill="#a5d6ff" fill-opacity="0.75"/>
+      <rect x="868" y="345" width="70" height="7" rx="3" fill="#a5d6ff" fill-opacity="0.65"/>
+      <circle cx="864" cy="281" r="5" fill="#ffffff" fill-opacity="0.85"/>
+    </g>
+
+    <!-- Rust crab silhouette (bottom-right) -->
+    <g>
+      <ellipse cx="1080" cy="500" rx="50" ry="28" fill="#ff9d1a" fill-opacity="0.65" stroke="#ffb380" stroke-width="4" stroke-opacity="0.85"/>
+      <circle cx="1062" cy="480" r="6" fill="#ffb380" fill-opacity="0.85" stroke="#ff9d1a" stroke-width="3"/>
+      <circle cx="1098" cy="480" r="6" fill="#ffb380" fill-opacity="0.85" stroke="#ff9d1a" stroke-width="3"/>
+      <circle cx="1062" cy="480" r="2.5" fill="#0d1117"/>
+      <circle cx="1098" cy="480" r="2.5" fill="#0d1117"/>
+      <line x1="1062" y1="488" x2="1062" y2="483" stroke="#ff9d1a" stroke-width="3"/>
+      <line x1="1098" y1="488" x2="1098" y2="483" stroke="#ff9d1a" stroke-width="3"/>
+      <ellipse cx="1037" cy="500" rx="14" ry="17" fill="#ff9d1a" fill-opacity="0.75" stroke="#ffb380" stroke-width="3.5" stroke-opacity="0.85"/>
+      <polygon points="1024,492 1024,508 1014,500" fill="#ff9d1a" fill-opacity="0.85"/>
+      <ellipse cx="1123" cy="500" rx="14" ry="17" fill="#ff9d1a" fill-opacity="0.75" stroke="#ffb380" stroke-width="3.5" stroke-opacity="0.85"/>
+      <polygon points="1136,492 1136,508 1146,500" fill="#ff9d1a" fill-opacity="0.85"/>
+      <line x1="1062" y1="520" x2="1052" y2="540" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <line x1="1080" y1="525" x2="1075" y2="545" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <line x1="1100" y1="525" x2="1105" y2="545" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <line x1="1098" y1="520" x2="1108" y2="540" stroke="#ff9d1a" stroke-width="4" stroke-opacity="0.85"/>
+      <circle cx="1070" cy="500" r="4" fill="#ffb380" fill-opacity="0.85"/>
+      <circle cx="1090" cy="500" r="4" fill="#ffb380" fill-opacity="0.85"/>
+      <circle cx="1080" cy="490" r="4" fill="#ffb380" fill-opacity="0.85"/>
+    </g>
+
+    <!-- status indicator pill bottom -->
+    <rect x="710" y="510" width="280" height="20" rx="10" fill="#4a9eff" fill-opacity="0.30" stroke="#4a9eff" stroke-width="3.5" stroke-opacity="0.65"/>
+    <circle cx="728" cy="520" r="5" fill="#a5d6ff" fill-opacity="0.95"/>
+    <circle cx="748" cy="520" r="5" fill="#7ee787" fill-opacity="0.95"/>
+    <circle cx="768" cy="520" r="5" fill="#b8acff" fill-opacity="0.95"/>
+    <circle cx="788" cy="520" r="5" fill="#ffb380" fill-opacity="0.95"/>
+
+    <!-- sparkles around rosette -->
+    <g fill="#b8acff">
+      <circle cx="720" cy="200" r="4" fill-opacity="0.65"/>
+      <circle cx="1120" cy="200" r="4" fill-opacity="0.65"/>
+      <circle cx="720" cy="380" r="4" fill-opacity="0.55"/>
+      <circle cx="920" cy="475" r="4" fill-opacity="0.55"/>
+    </g>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- BOTTOM strip (hex cells reinforcing rosette signature)       -->
+  <!-- ============================================================ -->
+  <g stroke="#9f8fef" stroke-width="3.5" fill="#9f8fef" fill-opacity="0.22">
+    <polygon points="90,560 110,572 110,582 90,584 70,582 70,572"/>
+    <polygon points="140,560 160,572 160,582 140,584 120,582 120,572"/>
+    <polygon points="190,560 210,572 210,582 190,584 170,582 170,572"/>
+  </g>
+  <g stroke="#4a9eff" stroke-width="3.5" fill="#4a9eff" fill-opacity="0.22">
+    <polygon points="990,560 1010,572 1010,582 990,584 970,582 970,572"/>
+    <polygon points="1040,560 1060,572 1060,582 1040,584 1020,582 1020,572"/>
+    <polygon points="1090,560 1110,572 1110,582 1090,584 1070,582 1070,572"/>
+  </g>
+</svg>

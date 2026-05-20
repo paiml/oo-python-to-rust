@@ -1,0 +1,74 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Encapsulation contract. A type satisfies this contract iff every
+    field that participates in an invariant is private and access is
+    mediated by methods. The Rust replacement for Python's
+    `_private` convention and `@property` decorator.
+  references:
+    - 'Liskov, Wing — A Behavioral Notion of Subtyping (1994)'
+    - 'Effective Java — Item 16: prefer accessors to public fields'
+    - 'The Rust Reference - 10.6 (visibility)'
+
+equations:
+  encapsulation_invariant:
+    formula: |
+      For every struct S with declared invariant I:
+        forall field f in S, f participates in I ==> f.visibility = private
+      and all mutating methods preserve I:
+        forall method m of S, pre(I) ==> post(I)
+    domain: 'Rust structs with documented invariants'
+    invariants:
+      - "invariant fields have no `pub` modifier"
+      - "public methods preserve the invariant across calls"
+      - "the Rust replacement for Python `_private` is module-level visibility"
+    preconditions:
+      - "the struct declares at least one invariant (via doc comment or contract)"
+    postconditions:
+      - "external code cannot violate the invariant by direct field assignment"
+
+proof_obligations:
+  - type: invariant
+    property: invariant fields are private
+    formal: 'forall struct S, forall field f in S.invariant_fields, not pub(f)'
+    applies_to: encapsulation_invariant
+    lean:
+      theorem: OoFromZero.Theorems.EncapsulationPrivateFields
+      status: not-applicable
+  - type: invariant
+    property: methods preserve invariants
+    formal: 'forall pub method m of S, forall valid s : S, valid(m(s)) where valid := s.I'
+    applies_to: encapsulation_invariant
+    lean:
+      theorem: OoFromZero.Theorems.EncapsulationPreserved
+      status: proved
+
+falsification_tests:
+  - id: FALSIFY-EN-001
+    rule: invariant fields are private
+    prediction: 'no field referenced in the invariant has the `pub` modifier'
+    test: 'rustdoc + source inspection; assert all fields touched by invariant docs are private'
+    if_fails: 'encapsulation is broken — external callers can assign past the invariant'
+  - id: FALSIFY-EN-002
+    rule: methods preserve invariants
+    prediction: 'proptest random method sequences keep the invariant true after every call'
+    test: 'proptest::proptest! over method sequences; assert invariant after each step'
+    if_fails: 'a public method allows the invariant to be violated; the type is unsound'
+
+kani_harnesses:
+  - id: KANI-EN-001
+    obligation: methods preserve invariants
+    bound: 8
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-EN-001
+  name: oo-encapsulation-v1 Contract
+  description: Quality gate for invariant-preserving encapsulation
+  checks:
+    - validation
+    - falsification
+    - proptest

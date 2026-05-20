@@ -1,0 +1,76 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Newtype zero-overhead contract. A `#[repr(transparent)]` newtype
+    `struct N(T)` satisfies this contract iff `size_of::<N>() ==
+    size_of::<T>()` AND `align_of::<N>() == align_of::<T>()` AND the
+    ABI is identical at FFI boundaries.
+  references:
+    - 'The Rust Reference - 10.3 (type layout, repr(transparent))'
+    - 'RFC 1758 - repr(transparent)'
+    - 'Stroustrup — Foundations of C++ (zero-overhead principle)'
+
+equations:
+  newtype_layout:
+    formula: |
+      For newtype N defined as `#[repr(transparent)] struct N(T)`:
+        size_of::<N>() = size_of::<T>()
+        align_of::<N>() = align_of::<T>()
+        N has the same ABI as T at FFI boundaries
+    domain: 'Rust newtypes with #[repr(transparent)]'
+    invariants:
+      - "size matches the wrapped type byte-for-byte"
+      - "alignment matches the wrapped type"
+      - "field offset of the single field is 0"
+    preconditions:
+      - "newtype is declared with #[repr(transparent)] and exactly one non-ZST field"
+    postconditions:
+      - "zero memory overhead vs the wrapped type"
+      - "FFI compatibility with the wrapped type"
+
+proof_obligations:
+  - type: invariant
+    property: size equivalence
+    formal: 'size_of::<N>() = size_of::<T>()'
+    applies_to: newtype_layout
+    lean:
+      theorem: OoFromZero.Theorems.NewtypeSizeEq
+      status: proved
+  - type: invariant
+    property: alignment equivalence
+    formal: 'align_of::<N>() = align_of::<T>()'
+    applies_to: newtype_layout
+    lean:
+      theorem: OoFromZero.Theorems.NewtypeAlignEq
+      status: proved
+
+falsification_tests:
+  - id: FALSIFY-NT-001
+    rule: size equivalence
+    prediction: 'static_assertions::assert_eq_size!(N, T) compiles for every newtype'
+    test: 'static_assertions::assert_eq_size! macro at module top; const-time check'
+    if_fails: 'compiler rejects — repr(transparent) was forgotten or a non-ZST sibling field exists'
+  - id: FALSIFY-NT-002
+    rule: alignment equivalence
+    prediction: 'static_assertions::assert_eq_align!(N, T) compiles for every newtype'
+    test: 'static_assertions::assert_eq_align! macro at module top'
+    if_fails: 'alignment diverged — repr(transparent) misapplied or wrong attribute'
+
+kani_harnesses:
+  - id: KANI-NT-001
+    obligation: size equivalence
+    bound: 4
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-NT-001
+  name: oo-newtype-zero-overhead-v1 Contract
+  description: Quality gate for zero-overhead newtype layout
+  checks:
+    - validation
+    - falsification
+    - static_assertions
+    - lean-build

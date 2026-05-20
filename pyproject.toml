@@ -1,0 +1,47 @@
+[project]
+name = "oo-python-to-rust-notebooks"
+version = "0.1.0"
+description = "Python companion notebooks for the OO: Python to Rust course"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "nbclient>=0.10.4",
+    "nbconvert>=7.17.1",
+    "nbformat>=5.10.4",
+    "ruff>=0.15.13",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-include = ["*.ipynb"]
+extend-exclude = [".venv", "target"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",  # pycodestyle + pyflakes
+    "I",            # isort
+    "N",            # pep8-naming
+    "UP",           # pyupgrade
+    "B",            # bugbear
+    "SIM",          # simplify
+    "RUF",          # ruff-specific
+]
+ignore = [
+    "E501",   # line length (managed by formatter)
+    "N806",   # variable in function should be lowercase (we use `m`, `lg`, etc. for brevity)
+    "B018",   # useless expression (notebooks display values via last-line expressions)
+    "N999",   # invalid module name (m1-pillars.ipynb has a hyphen — intentional)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.ipynb" = [
+    "E402",  # module level import after top markdown cell is the natural notebook shape
+    "F811",  # redefining names across cells is allowed (Greeter reappears in m2)
+]
+
+[tool.ruff.format]
+quote-style = "single"

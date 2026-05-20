@@ -1,0 +1,84 @@
+# Contract → Rust binding manifest for oo-python-to-rust.
+#
+# Each entry binds a YAML contract to one or more Rust crates in the
+# workspace. The proptest / static_assertions / compile-fail tests
+# in the crate are the empirical proofs; Lean theorems in
+# lean/OoFromZero/ are the formal proofs for the foundational
+# contracts (substitutability, object-safety, layout).
+
+version: 1.0.0
+
+bindings:
+  oo-encapsulation-v1:
+    description: Invariant fields are private; methods preserve invariants
+    rust_crates:
+      - m1-pillars
+    lean_module: OoFromZero.Theorems.EncapsulationPreserved
+    runtime_marker: "contract: oo-encapsulation-v1 holds — OK"
+
+  oo-trait-substitutability-v1:
+    description: All impls of a trait are behaviourally substitutable (Liskov)
+    rust_crates:
+      - m1-pillars
+      - m2-classical
+    lean_module: OoFromZero.Theorems.Substitutability
+    runtime_marker: "contract: oo-trait-substitutability-v1 holds — OK"
+
+  oo-composition-over-inheritance-v1:
+    description: No method-forwarding parent fields; shared behavior via traits
+    rust_crates:
+      - m1-pillars
+      - m2-classical
+    lean_module: null
+    runtime_marker: "contract: oo-composition-over-inheritance-v1 holds — OK"
+
+  oo-static-dispatch-zero-cost-v1:
+    description: Monomorphized generic asm = hand-inlined asm
+    rust_crates:
+      - m1-pillars
+    lean_module: null
+    runtime_marker: "contract: oo-static-dispatch-zero-cost-v1 holds — OK"
+
+  oo-object-safety-v1:
+    description: dyn-traits satisfy object-safety rules; Vec<Box<dyn T>> typechecks
+    rust_crates:
+      - m1-pillars
+      - m2-classical
+    lean_module: OoFromZero.Theorems.ObjectSafe
+    runtime_marker: "contract: oo-object-safety-v1 holds — OK"
+
+  oo-newtype-zero-overhead-v1:
+    description: repr(transparent) newtype has identical size + align + ABI
+    rust_crates:
+      - m3-rust-specific
+    lean_module: OoFromZero.Theorems.NewtypeTransparent
+    runtime_marker: "contract: oo-newtype-zero-overhead-v1 holds — OK"
+
+  oo-strategy-v1:
+    description: Strategy = trait + ≥ 3 substitutable impls + consistent dispatch mode
+    rust_crates:
+      - m2-classical
+    lean_module: null
+    runtime_marker: "contract: oo-strategy-v1 holds — OK"
+
+  oo-decorator-delegation-v1:
+    description: Wrapper preserves documented properties; single delegation per method
+    rust_crates:
+      - m2-classical
+    lean_module: OoFromZero.Theorems.DecoratorPreservesProperties
+    runtime_marker: "contract: oo-decorator-delegation-v1 holds — OK"
+
+  oo-adapter-compatibility-v1:
+    description: Adapter round-trips T<->L semantically; L does not impl T directly
+    rust_crates:
+      - m2-classical
+    lean_module: OoFromZero.Theorems.AdapterRoundTrip
+    runtime_marker: "contract: oo-adapter-compatibility-v1 holds — OK"
+
+  oo-session-type-v1:
+    description: Phantom-state typestate machine rejects illegal transitions at compile time
+    rust_crates:
+      - m3-rust-specific
+      - m4-adt-vs-traits
+    lean_module: OoFromZero.Theorems.TypestateSafe
+    runtime_marker: "contract: oo-session-type-v1 holds — OK"

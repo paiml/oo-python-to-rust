@@ -1,0 +1,21 @@
+[package]
+name = "m4-adt-vs-traits"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "M4 — the expression problem: ADT closed-set vs trait open-set"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "m4-adt-vs-traits-demo"
+path = "src/main.rs"
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

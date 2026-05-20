@@ -1,0 +1,80 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Adapter-pattern compatibility contract. An adapter struct
+    `A { legacy: L }` that impls trait T satisfies this contract iff
+    (a) L does NOT impl T, (b) A faithfully translates T-method
+    inputs into L-method calls and translates L-method outputs back
+    into T-method results, AND (c) the round-trip
+    `T -> L -> T` is semantically equivalent to a direct T call when
+    both directions are well-defined.
+  references:
+    - 'Gamma, Helm, Johnson, Vlissides — Design Patterns: Adapter'
+    - 'Liskov, Wing — A Behavioral Notion of Subtyping (1994)'
+    - 'Effective Java — Item 18 (composition over inheritance)'
+
+equations:
+  adapter_round_trip:
+    formula: |
+      For adapter A wrapping legacy: L with adapter impl A: T:
+        not impls(L, T)
+        AND forall x in ValidInputsT, A::method(x) = translate_out(L::method_prime(translate_in(x)))
+        AND forall x in DefinedInputs intersect RoundTripValid,
+            T_call(x) ≡ A::method(x)
+    domain: 'Rust adapter struct bridging incompatible trait T and legacy type L'
+    invariants:
+      - "L does not natively impl T"
+      - "input translation T->L is total on defined-inputs domain"
+      - "output translation L->T is faithful on defined-outputs domain"
+      - "round-trip preserves documented semantic"
+    preconditions:
+      - "L is documented and stable; T is the target trait"
+    postconditions:
+      - "code parameterized over T can use L via the adapter"
+
+proof_obligations:
+  - type: invariant
+    property: legacy type does not impl target trait directly
+    formal: 'not impls(L, T)'
+    applies_to: adapter_round_trip
+    lean:
+      theorem: OoFromZero.Theorems.AdapterLegacyMismatch
+      status: not-applicable
+  - type: invariant
+    property: round-trip equivalence
+    formal: 'forall x in RoundTripValid, A::method(x) ≡ T_oracle::method(x)'
+    applies_to: adapter_round_trip
+    lean:
+      theorem: OoFromZero.Theorems.AdapterRoundTrip
+      status: proved
+
+falsification_tests:
+  - id: FALSIFY-AD-001
+    rule: legacy type does not impl target trait directly
+    prediction: 'compile fails if you try to call L::T_method directly'
+    test: 'trybuild compile-fail test asserting L does not directly impl T'
+    if_fails: 'adapter is unnecessary — L already impls T; remove the adapter layer'
+  - id: FALSIFY-AD-002
+    rule: round-trip equivalence
+    prediction: 'proptest over inputs yields A::method(x) ≡ T_oracle::method(x) for all valid x'
+    test: 'proptest::proptest! sampling inputs; assert adapter result equals oracle T result'
+    if_fails: 'adapter loses semantic fidelity in the L->T translation'
+
+kani_harnesses:
+  - id: KANI-AD-001
+    obligation: round-trip equivalence
+    bound: 8
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-AD-001
+  name: oo-adapter-compatibility-v1 Contract
+  description: Quality gate for the Adapter pattern round-trip preservation
+  checks:
+    - validation
+    - falsification
+    - proptest
+    - lean-build

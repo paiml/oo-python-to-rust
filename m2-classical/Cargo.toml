@@ -1,0 +1,21 @@
+[package]
+name = "m2-classical"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "M2 — Strategy, Decorator, Adapter via traits"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "m2-classical-demo"
+path = "src/main.rs"
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

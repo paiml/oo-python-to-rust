@@ -1,0 +1,77 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Composition-over-inheritance contract. Behavior assembly happens
+    via trait combination, not via parent-type references. The Rust
+    replacement for Python class inheritance is to declare multiple
+    small traits and impl each on the concrete struct, OR to embed
+    component structs by value and delegate.
+  references:
+    - 'Gamma, Helm, Johnson, Vlissides — Design Patterns (GoF, 1994)'
+    - 'Effective Java — Item 18: favor composition over inheritance'
+    - 'The Rust Reference - 10.7 (traits)'
+
+equations:
+  composition_only:
+    formula: |
+      For every behaviour-providing relationship in the workspace:
+        relationship in {trait_impl, struct_field_delegation}
+        not exist relationship == parent_type_reference
+      where `parent_type_reference` means a struct holding a
+      `&'static dyn Trait` or `Box<ParentStruct>` solely to forward
+      methods (the inheritance smell).
+    domain: 'Rust types in the workspace'
+    invariants:
+      - "no struct holds a reference to another struct solely to forward methods"
+      - "shared behavior is expressed as a trait, impl'd by each concrete"
+      - "component reuse goes through field-by-value embedding + delegation"
+    preconditions:
+      - "the workspace's public types are catalogued"
+    postconditions:
+      - "adding a new concrete type requires impl-ing traits, not extending a parent"
+
+proof_obligations:
+  - type: invariant
+    property: no method-forwarding parent fields
+    formal: 'forall struct S, forall field f, not (f is Box<ParentT> AND S forwards every ParentT method)'
+    applies_to: composition_only
+    lean:
+      theorem: OoFromZero.Theorems.NoMethodForwarding
+      status: not-applicable
+  - type: invariant
+    property: trait coverage of shared behavior
+    formal: 'forall behaviour shared between >= 2 types, exists trait T capturing it'
+    applies_to: composition_only
+    lean:
+      theorem: OoFromZero.Theorems.TraitCoverage
+      status: not-applicable
+
+falsification_tests:
+  - id: FALSIFY-CO-001
+    rule: no method-forwarding parent fields
+    prediction: 'static analysis finds zero structs whose only role is to forward methods to a Boxed parent'
+    test: 'cargo-expand + pmat analyze duplicate; assert zero matches for forwarding pattern'
+    if_fails: 'the codebase has snuck in an inheritance smell via field-delegation chains'
+  - id: FALSIFY-CO-002
+    rule: trait coverage of shared behavior
+    prediction: 'every method signature shared between >= 2 types appears as a trait method'
+    test: 'pmat analyze method-signature-duplication; assert zero duplicates not covered by trait'
+    if_fails: 'shared behavior is being copy-pasted across concrete types instead of trait-extracted'
+
+kani_harnesses:
+  - id: KANI-CO-001
+    obligation: trait coverage of shared behavior
+    bound: 4
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-CO-001
+  name: oo-composition-over-inheritance-v1 Contract
+  description: Quality gate for composition-only behaviour assembly
+  checks:
+    - validation
+    - falsification
+    - static-analysis

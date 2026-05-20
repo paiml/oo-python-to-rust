@@ -1,0 +1,89 @@
+metadata:
+  version: 1.0.0
+  created: '2026-05-19'
+  author: paiml oo-python-to-rust
+  description: |
+    Object-safety contract. A trait intended for `dyn Trait` use must
+    satisfy Rust's object-safety rules - all methods take a receiver
+    of type Self, &Self, &mut Self, Box<Self>, Rc<Self>, or Arc<Self>;
+    no method has generic type parameters; no method returns `Self`.
+    Verified at compile time AND restated as a Lean proof for the
+    capstone traits.
+  references:
+    - 'The Rust Reference - 10.13 (object safety)'
+    - 'RFC 0255 - Object Safety'
+    - 'Pierce — Types and Programming Languages, Ch 18 (subtyping)'
+
+equations:
+  object_safety:
+    formula: |
+      A trait T is object-safe iff for every method m of T:
+        receiver(m) in {Self, &Self, &mut Self, Box<Self>, Rc<Self>, Arc<Self>}
+        AND not exist generic type param on m
+        AND return_type(m) != Self
+    domain: 'Rust traits annotated with #[object_safe] doc marker'
+    invariants:
+      - "the trait can be made into a trait object Box<dyn Trait>"
+      - "a Vec<Box<dyn Trait>> typechecks"
+      - "method dispatch through the vtable resolves correctly"
+    preconditions:
+      - "trait is documented as `dyn`-intended"
+    postconditions:
+      - "heterogeneous trait-object collections compile and run"
+
+proof_obligations:
+  - type: invariant
+    property: receiver type constraint
+    formal: 'forall method m of trait T, receiver(m) in AllowedReceivers'
+    applies_to: object_safety
+    lean:
+      theorem: OoFromZero.Theorems.ObjectSafeReceiver
+      status: proved
+  - type: invariant
+    property: no generic methods
+    formal: 'forall method m of trait T, not has_type_params(m)'
+    applies_to: object_safety
+    lean:
+      theorem: OoFromZero.Theorems.ObjectSafeNoGenerics
+      status: proved
+  - type: invariant
+    property: no Self return
+    formal: 'forall method m of trait T, return_type(m) != Self'
+    applies_to: object_safety
+    lean:
+      theorem: OoFromZero.Theorems.ObjectSafeNoSelfReturn
+      status: proved
+
+falsification_tests:
+  - id: FALSIFY-OS-001
+    rule: receiver type constraint
+    prediction: 'all dyn-intended traits compile when wrapped in Box<dyn T>'
+    test: 'cargo check on a Vec<Box<dyn T>> binding; if it fails, the trait is not object-safe'
+    if_fails: 'trait has a non-self receiver — refactor to use one of the allowed receivers'
+  - id: FALSIFY-OS-002
+    rule: no generic methods
+    prediction: 'no method on a dyn-intended trait has generic type parameters'
+    test: 'rustdoc inspection or trybuild compile-fail test; assert generic method usage fails'
+    if_fails: 'a method with generic params snuck in — trait cannot be object-safe'
+  - id: FALSIFY-OS-003
+    rule: no Self return
+    prediction: 'no method on a dyn-intended trait returns Self'
+    test: 'trybuild compile-fail test; assert Self-return on dyn trait fails to compile'
+    if_fails: 'a Self-returning method exists — refactor to return Box<dyn T> or a concrete type'
+
+kani_harnesses:
+  - id: KANI-OS-001
+    obligation: receiver type constraint
+    bound: 4
+    strategy: bounded_int
+    solver: cadical
+
+qa_gate:
+  id: F-OS-001
+  name: oo-object-safety-v1 Contract
+  description: Quality gate for trait object safety
+  checks:
+    - validation
+    - falsification
+    - compile-check
+    - lean-build
